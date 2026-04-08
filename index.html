@@ -4,9 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ServiceDesk — Incident Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f4f4; font-size: 13px; }
+body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f4f4; font-size: 13px; color: #1a1a1a; transition: background 0.3s, color 0.3s; }
 
 .sn-topbar { background: #1a3a5c; color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
 .sn-topbar .logo { font-size: 13px; font-weight: 500; letter-spacing: 0.03em; color: #a8c7e8; }
@@ -117,6 +120,59 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
   .sn-kpis { grid-template-columns: repeat(2, 1fr); }
   .sn-panel { width: 100%; }
 }
+
+/* Enhancements & Dark Mode */
+.sn-nav-item, .sn-btn, .sn-filter-btn, .sn-tab, .sn-table tr, .sn-table td { transition: all 0.2s ease; }
+.sn-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.sn-kpi { box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-radius: 4px; margin: 4px; }
+.sn-kpis { background: transparent; border-bottom: none; padding: 8px 16px; margin-bottom: -10px; }
+
+body.dark-mode { background: #121212; color: #e0e0e0; }
+body.dark-mode .sn-topbar { background: #0d1e2e; }
+body.dark-mode .sn-sidebar { background: #1a1a1a; border-right-color: #333; }
+body.dark-mode .sn-main { background: #1e1e1e; }
+body.dark-mode .sn-main-header { background: #1e1e1e; border-color: #333; }
+body.dark-mode .sn-main-header h1 { color: #e0e0e0; }
+body.dark-mode .sn-kpi { background: #252525; }
+body.dark-mode .sn-kpi-val { color: #fff; }
+body.dark-mode .sn-tabs, body.dark-mode .sn-tab { border-color: #333; color: #aaa; }
+body.dark-mode .sn-tab.active { color: #6ba4d8; border-bottom-color: #6ba4d8; }
+body.dark-mode .sn-table-wrap { border-color: #333; }
+body.dark-mode .sn-table thead tr { background: #2a2a2a; }
+body.dark-mode .sn-table th { color: #ccc; border-bottom-color: #444; }
+body.dark-mode .sn-table td { color: #dfdfdf; border-bottom-color: #333; }
+body.dark-mode .sn-table tr:hover td { background: #333; }
+body.dark-mode .sn-table tr.sel td { background: #1a3a5c; }
+body.dark-mode .sn-panel { background: #1e1e1e; border-left-color: #333; }
+body.dark-mode .sn-panel-hdr { background: #0d1e2e; }
+body.dark-mode .sn-field .val { color: #e0e0e0; }
+body.dark-mode .notes-val { color: #ccc; }
+body.dark-mode .sn-btn { background: #333; color: #e0e0e0; border-color: #555; }
+body.dark-mode .sn-btn.primary { background: #3a6ea0; border-color: #3a6ea0; }
+body.dark-mode .sn-filter-btn { background: #252525; color: #ccc; border-color: #444; }
+body.dark-mode .sn-filter-btn.on { background: #3a6ea0; border-color: #3a6ea0; color: #fff; }
+body.dark-mode .sn-filter-sel { background: #252525; color: #ccc; border-color: #444; }
+body.dark-mode .sn-nav-item, body.dark-mode .desc-cell { color: #ccc; }
+body.dark-mode .sn-nav-item:hover { background: #252525; }
+body.dark-mode .sn-nav-item.active { background: #1a3a5c; color: #fff; }
+
+/* Modal CSS */
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 1000; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; backdrop-filter: blur(2px); }
+.modal-overlay.open { display: flex; opacity: 1; }
+.modal-box { background: #fff; width: 420px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transform: translateY(20px); transition: transform 0.2s; overflow: hidden; }
+.modal-overlay.open .modal-box { transform: translateY(0); }
+.modal-hdr { padding: 16px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; font-weight: 500; font-size: 15px; }
+.modal-close { background: none; border: none; font-size: 18px; cursor: pointer; color: #888; }
+.modal-body { padding: 20px; font-size: 13px; }
+.modal-body label { display: block; margin-bottom: 6px; font-size: 11px; color: #666; font-weight: 500; }
+.modal-body input, .modal-body select, .modal-body textarea { width: 100%; padding: 8px 10px; margin-bottom: 16px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 13px; }
+.modal-ftr { padding: 12px 20px; border-top: 1px solid #eee; background: #f9f9f9; display: flex; justify-content: flex-end; gap: 10px; }
+body.dark-mode .modal-box { background: #1e1e1e; color: #e0e0e0; }
+body.dark-mode .modal-hdr, body.dark-mode .modal-ftr { border-color: #333; }
+body.dark-mode .modal-ftr { background: #1a1a1a; }
+body.dark-mode .modal-body label { color: #aaa; }
+body.dark-mode .modal-body input, body.dark-mode .modal-body select, body.dark-mode .modal-body textarea { background: #252525; border-color: #444; color: #fff; }
+
 </style>
 </head>
 <body>
@@ -126,6 +182,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
   <div class="breadcrumb"><span>Home</span><span>›</span><b>Incident Management</b></div>
   <div class="sn-topbar-right">
     <input class="sn-search" type="text" placeholder="Search tickets..." oninput="liveSearch(this.value)">
+    <button onclick="toggleDarkMode()" style="background:none;border:none;cursor:pointer;font-size:16px;" title="Toggle Dark Mode">🌙</button>
     <div class="sn-avatar">AJ</div>
   </div>
 </div>
@@ -164,7 +221,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
       </div>
       <div class="sn-hdr-actions">
         <button class="sn-btn" onclick="exportCSV()">Export</button>
-        <button class="sn-btn primary" onclick="alert('New Incident form would open here.')">+ New Incident</button>
+        <button class="sn-btn primary" onclick="openModal('New Incident', 'Create a new incident ticket', 'Create')">+ New Incident</button>
       </div>
     </div>
 
@@ -228,14 +285,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
         <table class="sn-table" id="ticket-table">
           <thead>
             <tr>
-              <th onclick="sortBy('num')">Number ↕</th>
-              <th onclick="sortBy('pri')">Priority ↕</th>
-              <th onclick="sortBy('state')">State ↕</th>
+              <th onclick="sortBy('num')" id="th-num">Number <span class="sort-icon"></span></th>
+              <th onclick="sortBy('pri')" id="th-pri">Priority <span class="sort-icon"></span></th>
+              <th onclick="sortBy('state')" id="th-state">State <span class="sort-icon"></span></th>
               <th style="min-width:180px">Short Description</th>
-              <th onclick="sortBy('assigned')">Assigned To ↕</th>
-              <th onclick="sortBy('cat')">Category ↕</th>
+              <th onclick="sortBy('assigned')" id="th-assigned">Assigned To <span class="sort-icon"></span></th>
+              <th onclick="sortBy('cat')" id="th-cat">Category <span class="sort-icon"></span></th>
               <th>SLA</th>
-              <th onclick="sortBy('updated')">Updated ↕</th>
+              <th onclick="sortBy('updated')" id="th-updated">Updated <span class="sort-icon"></span></th>
             </tr>
           </thead>
           <tbody id="ticket-tbody"></tbody>
@@ -275,13 +332,32 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
         <div class="val notes-val" id="panel-notes">No notes yet.</div>
       </div>
       <div class="panel-actions">
-        <button class="sn-btn primary" onclick="alert('Resolve dialog would open here.')">Resolve</button>
-        <button class="sn-btn" onclick="alert('Assign dialog would open here.')">Assign</button>
+        <button class="sn-btn primary" onclick="openModal('Resolve Incident', 'Enter resolution notes below', 'Resolve')">Resolve</button>
+        <button class="sn-btn" onclick="openModal('Assign Incident', 'Select assignment group or user', 'Assign')">Assign</button>
         <button class="sn-btn" onclick="closePanel()">Close</button>
       </div>
     </div>
   </div>
 
+</div>
+
+<!-- Modal Dialog -->
+<div class="modal-overlay" id="app-modal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <span id="modal-title">Title</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="modal-desc" style="margin-bottom:14px;color:#888;">Desc</p>
+      <label>Additional Information</label>
+      <textarea rows="3" placeholder="Enter details..."></textarea>
+    </div>
+    <div class="modal-ftr">
+      <button class="sn-btn" onclick="closeModal()">Cancel</button>
+      <button class="sn-btn primary" id="modal-action-btn" onclick="closeModal()">Action</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -442,7 +518,28 @@ function liveSearch(val)     { currentSearch = val; applyFilters(); }
 function sortBy(key) {
   if (sortKey === key) sortAsc = !sortAsc;
   else { sortKey = key; sortAsc = true; }
+  
+  document.querySelectorAll('.sort-icon').forEach(el => el.textContent = '');
+  const th = document.getElementById('th-'+key);
+  if (th) {
+    th.querySelector('.sort-icon').textContent = sortAsc ? ' ▲' : ' ▼';
+  }
   applyFilters();
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle('dark-mode');
+}
+
+function openModal(title, desc, actionText) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-desc').textContent = desc;
+  document.getElementById('modal-action-btn').textContent = actionText;
+  document.getElementById('app-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('app-modal').classList.remove('open');
 }
 
 function exportCSV() {
