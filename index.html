@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ServiceDesk — Incident Management</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f4f4; font-size: 13px; }
+
+.sn-topbar { background: #1a3a5c; color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
+.sn-topbar .logo { font-size: 13px; font-weight: 500; letter-spacing: 0.03em; color: #a8c7e8; }
+.sn-topbar .logo span { color: #fff; }
+.sn-topbar .breadcrumb { font-size: 12px; color: #a8c7e8; display: flex; gap: 6px; align-items: center; }
+.sn-topbar .breadcrumb b { color: #fff; font-weight: 500; }
+.sn-topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.sn-avatar { width: 28px; height: 28px; border-radius: 50%; background: #3a6ea0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; font-weight: 500; flex-shrink: 0; }
+.sn-search { background: rgba(255,255,255,0.12); border: 0.5px solid rgba(255,255,255,0.2); border-radius: 4px; color: #fff; font-size: 12px; padding: 5px 10px; width: 180px; outline: none; }
+.sn-search::placeholder { color: #a8c7e8; }
+
+.sn-body { display: flex; min-height: calc(100vh - 49px); position: relative; }
+
+.sn-sidebar { width: 200px; min-width: 200px; background: #f4f4f4; border-right: 0.5px solid #d0d0d0; padding: 12px 0; }
+.sn-nav-group { margin-bottom: 4px; }
+.sn-nav-label { font-size: 10px; font-weight: 600; color: #888; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 16px 4px; }
+.sn-nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 16px; font-size: 12px; color: #333; cursor: pointer; border-left: 3px solid transparent; transition: background 0.1s; }
+.sn-nav-item:hover { background: #e8e8e8; }
+.sn-nav-item.active { background: #dde8f5; border-left-color: #1a3a5c; color: #1a3a5c; font-weight: 500; }
+.sn-nav-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.5; flex-shrink: 0; }
+.sn-nav-badge { margin-left: auto; background: #e05a2b; color: #fff; font-size: 10px; border-radius: 10px; padding: 1px 6px; }
+.sn-nav-badge.gray { background: #888; }
+
+.sn-main { flex: 1; background: #fff; overflow: hidden; }
+.sn-main-header { background: #fff; border-bottom: 0.5px solid #d8d8d8; padding: 12px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; row-gap: 8px; }
+.sn-main-header h1 { font-size: 15px; font-weight: 500; color: #1a1a1a; display: inline; }
+.sn-subtitle { font-size: 12px; color: #888; margin-left: 4px; }
+.sn-hdr-actions { margin-left: auto; display: flex; gap: 8px; }
+.sn-btn { font-size: 12px; padding: 5px 12px; border-radius: 3px; cursor: pointer; border: 0.5px solid #ccc; background: #fff; color: #333; font-family: inherit; transition: opacity 0.15s; }
+.sn-btn.primary { background: #1a3a5c; color: #fff; border-color: #1a3a5c; }
+.sn-btn:hover { opacity: 0.8; }
+
+.sn-kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1px; background: #e0e0e0; border-bottom: 0.5px solid #d8d8d8; }
+.sn-kpi { background: #fff; padding: 14px 18px; }
+.sn-kpi-label { font-size: 11px; color: #888; margin-bottom: 4px; }
+.sn-kpi-val { font-size: 22px; font-weight: 500; color: #1a1a1a; line-height: 1; }
+.sn-kpi-val.red { color: #a32d2d; }
+.sn-kpi-val.orange { color: #d06000; }
+.sn-kpi-val.green { color: #2e7d32; }
+.sn-kpi-sub { font-size: 11px; margin-top: 4px; }
+.sn-kpi-sub.up { color: #d63b3b; }
+.sn-kpi-sub.dn { color: #2e7d32; }
+.sn-kpi-sub.neutral { color: #888; }
+
+.sn-tabs { display: flex; margin: 0 20px; border-bottom: 0.5px solid #d8d8d8; padding-top: 12px; }
+.sn-tab { font-size: 12px; padding: 8px 14px; cursor: pointer; color: #666; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.sn-tab.active { color: #1a3a5c; border-bottom-color: #1a3a5c; font-weight: 500; }
+
+.sn-content { padding: 16px 20px; }
+.sn-filters { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.sn-filter-btn { font-size: 11px; padding: 4px 10px; border: 0.5px solid #ccc; border-radius: 3px; background: #fff; cursor: pointer; color: #555; font-family: inherit; transition: background 0.1s; }
+.sn-filter-btn.on { background: #1a3a5c; color: #fff; border-color: #1a3a5c; }
+.sn-filter-sel { font-size: 11px; padding: 4px 8px; border: 0.5px solid #ccc; border-radius: 3px; background: #fff; color: #555; outline: none; font-family: inherit; }
+.count-label { margin-left: auto; font-size: 11px; color: #888; }
+
+.sn-table-wrap { border: 0.5px solid #d8d8d8; border-radius: 3px; overflow: auto; }
+.sn-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.sn-table thead tr { background: #f0f0f0; }
+.sn-table th { padding: 8px 12px; text-align: left; font-weight: 500; color: #444; font-size: 11px; border-bottom: 0.5px solid #d8d8d8; white-space: nowrap; cursor: pointer; user-select: none; }
+.sn-table th:hover { background: #e6e6e6; }
+.sn-table td { padding: 8px 12px; border-bottom: 0.5px solid #efefef; color: #222; vertical-align: middle; }
+.sn-table tr:last-child td { border-bottom: none; }
+.sn-table tr:hover td { background: #f7f9fd; }
+.sn-table tr.sel td { background: #dde8f5; }
+.sn-table tr { cursor: pointer; }
+.sn-num { font-size: 11px; color: #1a66b5; font-weight: 500; cursor: pointer; }
+.sn-num:hover { text-decoration: underline; }
+.desc-cell { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1a3a5c; font-weight: 500; }
+
+.badge { display: inline-flex; align-items: center; font-size: 10px; padding: 2px 7px; border-radius: 2px; font-weight: 500; white-space: nowrap; }
+.badge-p1 { background: #fde8e8; color: #a32d2d; }
+.badge-p2 { background: #fff0e0; color: #7a4e00; }
+.badge-p3 { background: #e8f0fe; color: #1a3a5c; }
+.badge-p4 { background: #f0f0f0; color: #555; }
+.badge-open { background: #e3f2fd; color: #1565c0; }
+.badge-prog { background: #fff8e1; color: #7a5300; }
+.badge-pend { background: #fce4ec; color: #880e4f; }
+.badge-res  { background: #e8f5e9; color: #1b5e20; }
+
+.sla-bar { height: 5px; background: #e0e0e0; border-radius: 3px; overflow: hidden; width: 70px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.sla-fill { height: 100%; border-radius: 3px; }
+.sla-ok     { background: #43a047; }
+.sla-warn   { background: #fb8c00; }
+.sla-breach { background: #e53935; }
+
+.sn-pager { display: flex; align-items: center; gap: 6px; padding: 10px 0 0; font-size: 11px; color: #888; }
+.sn-pager button { font-size: 11px; padding: 3px 8px; border: 0.5px solid #ccc; border-radius: 3px; background: #fff; cursor: pointer; font-family: inherit; }
+.sn-pager button.on { background: #1a3a5c; color: #fff; border-color: #1a3a5c; }
+
+/* Detail panel */
+.sn-panel { position: absolute; right: 0; top: 0; width: 340px; height: 100%; background: #fff; border-left: 0.5px solid #d0d0d0; display: none; z-index: 10; overflow-y: auto; }
+.sn-panel.open { display: block; }
+.sn-panel-hdr { background: #1a3a5c; color: #fff; padding: 12px 16px; display: flex; align-items: flex-start; gap: 8px; position: sticky; top: 0; }
+.sn-panel-hdr-text { flex: 1; }
+.sn-panel-hdr-label { font-size: 10px; opacity: 0.7; margin-bottom: 2px; letter-spacing: 0.04em; }
+.sn-panel-hdr h2 { font-size: 13px; font-weight: 500; }
+.sn-panel-close { cursor: pointer; font-size: 16px; opacity: 0.7; line-height: 1; flex-shrink: 0; margin-top: 2px; background: none; border: none; color: #fff; }
+.sn-panel-body { padding: 14px 16px; font-size: 12px; }
+.sn-field { margin-bottom: 12px; }
+.sn-field label { display: block; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+.sn-field .val { font-size: 13px; color: #1a1a1a; }
+.sn-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.notes-val { color: #555; font-size: 11px; line-height: 1.6; }
+.panel-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 700px) {
+  .sn-sidebar { display: none; }
+  .sn-kpis { grid-template-columns: repeat(2, 1fr); }
+  .sn-panel { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="sn-topbar">
+  <div class="logo"><span>Service</span>Desk</div>
+  <div class="breadcrumb"><span>Home</span><span>›</span><b>Incident Management</b></div>
+  <div class="sn-topbar-right">
+    <input class="sn-search" type="text" placeholder="Search tickets..." oninput="liveSearch(this.value)">
+    <div class="sn-avatar">AJ</div>
+  </div>
+</div>
+
+<div class="sn-body" id="sn-body">
+
+  <!-- Sidebar -->
+  <div class="sn-sidebar">
+    <div class="sn-nav-group">
+      <div class="sn-nav-label">Service Desk</div>
+      <div class="sn-nav-item active" onclick="navClick(this,'all')"><div class="sn-nav-dot"></div>My Work<span class="sn-nav-badge">12</span></div>
+      <div class="sn-nav-item" onclick="navClick(this,'all')"><div class="sn-nav-dot"></div>All Incidents</div>
+      <div class="sn-nav-item" onclick="navClick(this,'mine')"><div class="sn-nav-dot"></div>Assigned to Me</div>
+      <div class="sn-nav-item" onclick="navClick(this,'unassigned')"><div class="sn-nav-dot"></div>Unassigned</div>
+    </div>
+    <div class="sn-nav-group">
+      <div class="sn-nav-label">Management</div>
+      <div class="sn-nav-item" onclick="navClick(this,'breach')"><div class="sn-nav-dot"></div>SLA Breaches<span class="sn-nav-badge gray">3</span></div>
+      <div class="sn-nav-item" onclick="navClick(this,'all')"><div class="sn-nav-dot"></div>Change Requests</div>
+      <div class="sn-nav-item" onclick="navClick(this,'all')"><div class="sn-nav-dot"></div>Problem Records</div>
+      <div class="sn-nav-item" onclick="navClick(this,'all')"><div class="sn-nav-dot"></div>CMDB</div>
+    </div>
+    <div class="sn-nav-group">
+      <div class="sn-nav-label">Reports</div>
+      <div class="sn-nav-item" onclick="navClick(this,'all')"><div class="sn-nav-dot"></div>Dashboard</div>
+      <div class="sn-nav-item" onclick="navClick(this,'all')"><div class="sn-nav-dot"></div>Analytics</div>
+      <div class="sn-nav-item" onclick="navClick(this,'all')"><div class="sn-nav-dot"></div>Audit Log</div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="sn-main">
+    <div class="sn-main-header">
+      <div>
+        <h1>Incident Queue</h1><span class="sn-subtitle">— Updated 2 min ago</span>
+      </div>
+      <div class="sn-hdr-actions">
+        <button class="sn-btn" onclick="exportCSV()">Export</button>
+        <button class="sn-btn primary" onclick="alert('New Incident form would open here.')">+ New Incident</button>
+      </div>
+    </div>
+
+    <div class="sn-kpis">
+      <div class="sn-kpi">
+        <div class="sn-kpi-label">Total Open</div>
+        <div class="sn-kpi-val" id="k-total">47</div>
+        <div class="sn-kpi-sub up">▲ 4 from yesterday</div>
+      </div>
+      <div class="sn-kpi">
+        <div class="sn-kpi-label">P1 Critical</div>
+        <div class="sn-kpi-val red" id="k-p1">3</div>
+        <div class="sn-kpi-sub up">Needs immediate action</div>
+      </div>
+      <div class="sn-kpi">
+        <div class="sn-kpi-label">SLA at Risk</div>
+        <div class="sn-kpi-val orange" id="k-sla">8</div>
+        <div class="sn-kpi-sub neutral">Within next 2 hrs</div>
+      </div>
+      <div class="sn-kpi">
+        <div class="sn-kpi-label">Resolved Today</div>
+        <div class="sn-kpi-val green" id="k-res">19</div>
+        <div class="sn-kpi-sub dn">▲ 6 vs avg</div>
+      </div>
+    </div>
+
+    <div class="sn-tabs" id="sn-tabs">
+      <div class="sn-tab active" onclick="switchTab(this,'all')">All Incidents</div>
+      <div class="sn-tab" onclick="switchTab(this,'mine')">Assigned to Me</div>
+      <div class="sn-tab" onclick="switchTab(this,'unassigned')">Unassigned</div>
+      <div class="sn-tab" onclick="switchTab(this,'breach')">SLA Breach</div>
+    </div>
+
+    <div class="sn-content">
+      <div class="sn-filters">
+        <span style="font-size:11px;color:#888;">Filter:</span>
+        <button class="sn-filter-btn on" onclick="filterState(this,'')">All States</button>
+        <button class="sn-filter-btn" onclick="filterState(this,'Open')">Open</button>
+        <button class="sn-filter-btn" onclick="filterState(this,'In Progress')">In Progress</button>
+        <button class="sn-filter-btn" onclick="filterState(this,'Pending')">Pending</button>
+        <select class="sn-filter-sel" onchange="filterPriority(this.value)" id="pri-sel">
+          <option value="">All Priorities</option>
+          <option value="P1">P1 - Critical</option>
+          <option value="P2">P2 - High</option>
+          <option value="P3">P3 - Medium</option>
+          <option value="P4">P4 - Low</option>
+        </select>
+        <select class="sn-filter-sel" onchange="filterGroup(this.value)">
+          <option value="">All Groups</option>
+          <option value="Network">Network Ops</option>
+          <option value="End User">End User Support</option>
+          <option value="App Support">App Support</option>
+          <option value="Database">Database</option>
+          <option value="IAM">IAM</option>
+          <option value="Security">Security</option>
+        </select>
+        <span class="count-label" id="count-label">Showing 10 of 47</span>
+      </div>
+
+      <div class="sn-table-wrap">
+        <table class="sn-table" id="ticket-table">
+          <thead>
+            <tr>
+              <th onclick="sortBy('num')">Number ↕</th>
+              <th onclick="sortBy('pri')">Priority ↕</th>
+              <th onclick="sortBy('state')">State ↕</th>
+              <th style="min-width:180px">Short Description</th>
+              <th onclick="sortBy('assigned')">Assigned To ↕</th>
+              <th onclick="sortBy('cat')">Category ↕</th>
+              <th>SLA</th>
+              <th onclick="sortBy('updated')">Updated ↕</th>
+            </tr>
+          </thead>
+          <tbody id="ticket-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="sn-pager" id="pager">
+        <span id="pager-info">1–10 of 10</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Panel -->
+  <div class="sn-panel" id="detail-panel">
+    <div class="sn-panel-hdr">
+      <div class="sn-panel-hdr-text">
+        <div class="sn-panel-hdr-label">INCIDENT DETAIL</div>
+        <h2 id="panel-num">INC0010042</h2>
+      </div>
+      <button class="sn-panel-close" onclick="closePanel()">✕</button>
+    </div>
+    <div class="sn-panel-body">
+      <div class="sn-field">
+        <label>Short Description</label>
+        <div class="val" id="panel-desc">—</div>
+      </div>
+      <div class="sn-grid2">
+        <div class="sn-field"><label>Priority</label><div class="val" id="panel-pri">—</div></div>
+        <div class="sn-field"><label>State</label><div class="val" id="panel-state">—</div></div>
+        <div class="sn-field"><label>Assigned To</label><div class="val" id="panel-assigned">—</div></div>
+        <div class="sn-field"><label>Category</label><div class="val" id="panel-cat">—</div></div>
+        <div class="sn-field"><label>Caller</label><div class="val" id="panel-caller">—</div></div>
+        <div class="sn-field"><label>SLA Remaining</label><div class="val" id="panel-sla">—</div></div>
+      </div>
+      <div class="sn-field">
+        <label>Work Notes</label>
+        <div class="val notes-val" id="panel-notes">No notes yet.</div>
+      </div>
+      <div class="panel-actions">
+        <button class="sn-btn primary" onclick="alert('Resolve dialog would open here.')">Resolve</button>
+        <button class="sn-btn" onclick="alert('Assign dialog would open here.')">Assign</button>
+        <button class="sn-btn" onclick="closePanel()">Close</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ALL_TICKETS = [
+  {num:'INC0010042',pri:'P1',state:'Open',       desc:'Production database cluster unresponsive',         assigned:'Sarah Chen',   cat:'Database',     sla:95, updated:'2 min ago',  caller:'M. Torres',  notes:'DBA team alerted. Failover attempted at 14:32.'},
+  {num:'INC0010041',pri:'P1',state:'In Progress', desc:'VPN service down for all remote users',             assigned:'James Okafor', cat:'Network',      sla:88, updated:'8 min ago',  caller:'Helpdesk',   notes:'Investigating firewall rule change pushed this morning.'},
+  {num:'INC0010040',pri:'P1',state:'In Progress', desc:'Email delivery failures — Office 365 MX issue',    assigned:'Priya Singh',  cat:'Email',        sla:82, updated:'14 min ago', caller:'IT Ops',     notes:'Ticket escalated from P2. MX records verified, awaiting Microsoft.'},
+  {num:'INC0010039',pri:'P2',state:'Pending',     desc:'ERP login failures for Finance department',        assigned:'Tom Barker',   cat:'App Support',  sla:65, updated:'1 hr ago',   caller:'Finance',    notes:'Waiting on vendor confirmation of patch window.'},
+  {num:'INC0010038',pri:'P2',state:'In Progress', desc:'Printer fleet offline in Building C',              assigned:'Lisa Mwangi',  cat:'Hardware',     sla:70, updated:'1 hr ago',   caller:'Facilities', notes:'Driver issue identified. Rolling out fix via SCCM.'},
+  {num:'INC0010037',pri:'P2',state:'Open',        desc:'Slack notifications not sending on iOS',           assigned:'Unassigned',   cat:'Collaboration',sla:55, updated:'2 hrs ago',  caller:'Sales Ops',  notes:''},
+  {num:'INC0010036',pri:'P3',state:'In Progress', desc:'Slow Wi-Fi in conference rooms 4A–4D',             assigned:'James Okafor', cat:'Network',      sla:40, updated:'3 hrs ago',  caller:'HR',         notes:'AP firmware update scheduled for tonight.'},
+  {num:'INC0010035',pri:'P3',state:'Pending',     desc:'Password reset not working via self-service portal',assigned:'Sarah Chen',  cat:'IAM',          sla:35, updated:'3 hrs ago',  caller:'Multiple',   notes:'Pending Active Directory sync investigation.'},
+  {num:'INC0010034',pri:'P3',state:'Open',        desc:'SharePoint permissions error on Project Alpha site',assigned:'Unassigned',  cat:'Collaboration',sla:28, updated:'5 hrs ago',  caller:'PMO',        notes:''},
+  {num:'INC0010033',pri:'P4',state:'Open',        desc:'Monitor resolution incorrect after Windows update', assigned:'Unassigned',  cat:'End User',     sla:15, updated:'6 hrs ago',  caller:'A. Reyes',   notes:''},
+  {num:'INC0010032',pri:'P3',state:'In Progress', desc:'Two-factor auth app not syncing for new hires',    assigned:'Priya Singh',  cat:'IAM',          sla:48, updated:'4 hrs ago',  caller:'HR',         notes:'Provisioning script re-run queued.'},
+  {num:'INC0010031',pri:'P2',state:'Open',        desc:'CRM reports timing out for APAC region',           assigned:'Tom Barker',   cat:'App Support',  sla:62, updated:'2 hrs ago',  caller:'Sales Ops',  notes:'DB query optimisation under review.'},
+];
+
+const PRI_ORDER = {P1:0,P2:1,P3:2,P4:3};
+const STATE_BADGE = {'Open':'badge-open','In Progress':'badge-prog','Pending':'badge-pend','Resolved':'badge-res'};
+const PRI_BADGE   = {P1:'badge-p1',P2:'badge-p2',P3:'badge-p3',P4:'badge-p4'};
+
+let currentData = [...ALL_TICKETS];
+let selectedRowId = null;
+let currentTabFilter = 'all';
+let currentStateFilter = '';
+let currentPriFilter   = '';
+let currentGroupFilter = '';
+let currentSearch      = '';
+let sortKey   = null;
+let sortAsc   = true;
+let currentPage = 1;
+const PAGE_SIZE = 10;
+
+function slaHTML(pct) {
+  const cls = pct > 60 ? 'sla-ok' : pct > 30 ? 'sla-warn' : 'sla-breach';
+  const col = pct > 60 ? '#2e7d32' : pct > 30 ? '#d06000' : '#a32d2d';
+  return `<div class="sla-bar"><div class="sla-fill ${cls}" style="width:${pct}%"></div></div><span style="font-size:10px;color:${col}">${pct}%</span>`;
+}
+
+function applyFilters() {
+  let d = [...ALL_TICKETS];
+  if (currentTabFilter === 'mine')       d = d.filter(t => ['Sarah Chen','James Okafor'].includes(t.assigned));
+  if (currentTabFilter === 'unassigned') d = d.filter(t => t.assigned === 'Unassigned');
+  if (currentTabFilter === 'breach')     d = d.filter(t => t.sla < 40);
+  if (currentStateFilter) d = d.filter(t => t.state === currentStateFilter);
+  if (currentPriFilter)   d = d.filter(t => t.pri   === currentPriFilter);
+  if (currentGroupFilter) d = d.filter(t => t.cat   === currentGroupFilter);
+  if (currentSearch)      d = d.filter(t => [t.num,t.desc,t.assigned,t.cat].join(' ').toLowerCase().includes(currentSearch.toLowerCase()));
+  if (sortKey) {
+    d.sort((a,b) => {
+      let va = a[sortKey], vb = b[sortKey];
+      if (sortKey === 'pri') { va = PRI_ORDER[va]; vb = PRI_ORDER[vb]; }
+      if (va < vb) return sortAsc ? -1 : 1;
+      if (va > vb) return sortAsc ?  1 : -1;
+      return 0;
+    });
+  }
+  currentData = d;
+  currentPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('ticket-tbody');
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page  = currentData.slice(start, start + PAGE_SIZE);
+
+  tbody.innerHTML = page.map((t, i) => {
+    const idx = start + i;
+    const unassigned = t.assigned === 'Unassigned';
+    return `<tr onclick="openPanel(${idx})" id="row-${idx}" class="${selectedRowId === idx ? 'sel' : ''}">
+      <td><span class="sn-num">${t.num}</span></td>
+      <td><span class="badge ${PRI_BADGE[t.pri]}">${t.pri}</span></td>
+      <td><span class="badge ${STATE_BADGE[t.state]||'badge-p4'}">${t.state}</span></td>
+      <td class="desc-cell" title="${t.desc}">${t.desc}</td>
+      <td style="color:${unassigned?'#aaa':'#222'};font-style:${unassigned?'italic':''}">${t.assigned}</td>
+      <td style="color:#555">${t.cat}</td>
+      <td>${slaHTML(t.sla)}</td>
+      <td style="color:#888;font-size:11px">${t.updated}</td>
+    </tr>`;
+  }).join('');
+
+  const total = currentData.length;
+  const end   = Math.min(start + PAGE_SIZE, total);
+  document.getElementById('count-label').textContent = `Showing ${end} of ${total}`;
+  renderPager(total);
+}
+
+function renderPager(total) {
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  let html = `<span id="pager-info">${((currentPage-1)*PAGE_SIZE)+1}–${Math.min(currentPage*PAGE_SIZE,total)} of ${total}</span>`;
+  for (let p = 1; p <= pages; p++) {
+    html += `<button onclick="goPage(${p})" class="${p===currentPage?'on':''}">${p}</button>`;
+  }
+  if (currentPage < pages) html += `<button onclick="goPage(${currentPage+1})">›</button>`;
+  document.getElementById('pager').innerHTML = html;
+}
+
+function goPage(p) { currentPage = p; renderTable(); }
+
+function openPanel(idx) {
+  const t = currentData[idx];
+  if (!t) return;
+  document.getElementById('panel-num').textContent      = t.num;
+  document.getElementById('panel-desc').textContent     = t.desc;
+  document.getElementById('panel-pri').innerHTML        = `<span class="badge ${PRI_BADGE[t.pri]}">${t.pri}</span>`;
+  document.getElementById('panel-state').innerHTML      = `<span class="badge ${STATE_BADGE[t.state]||'badge-p4'}">${t.state}</span>`;
+  document.getElementById('panel-assigned').textContent = t.assigned;
+  document.getElementById('panel-cat').textContent      = t.cat;
+  document.getElementById('panel-caller').textContent   = t.caller;
+  document.getElementById('panel-sla').innerHTML        = slaHTML(t.sla);
+  document.getElementById('panel-notes').textContent    = t.notes || 'No notes yet.';
+  document.getElementById('detail-panel').classList.add('open');
+  if (selectedRowId !== null) {
+    const old = document.getElementById('row-'+selectedRowId);
+    if (old) old.classList.remove('sel');
+  }
+  selectedRowId = idx;
+  const row = document.getElementById('row-'+idx);
+  if (row) row.classList.add('sel');
+}
+
+function closePanel() {
+  document.getElementById('detail-panel').classList.remove('open');
+  if (selectedRowId !== null) {
+    const row = document.getElementById('row-'+selectedRowId);
+    if (row) row.classList.remove('sel');
+    selectedRowId = null;
+  }
+}
+
+function switchTab(el, tab) {
+  document.querySelectorAll('.sn-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentTabFilter = tab;
+  applyFilters();
+}
+
+function navClick(el, tab) {
+  document.querySelectorAll('.sn-nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  currentTabFilter = tab;
+  applyFilters();
+}
+
+function filterState(btn, state) {
+  document.querySelectorAll('.sn-filter-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  currentStateFilter = state;
+  applyFilters();
+}
+
+function filterPriority(val) { currentPriFilter = val; applyFilters(); }
+function filterGroup(val)    { currentGroupFilter = val; applyFilters(); }
+function liveSearch(val)     { currentSearch = val; applyFilters(); }
+
+function sortBy(key) {
+  if (sortKey === key) sortAsc = !sortAsc;
+  else { sortKey = key; sortAsc = true; }
+  applyFilters();
+}
+
+function exportCSV() {
+  const headers = ['Number','Priority','State','Description','Assigned To','Category','SLA %','Updated'];
+  const rows = currentData.map(t => [t.num,t.pri,t.state,`"${t.desc}"`,t.assigned,t.cat,t.sla,t.updated].join(','));
+  const blob = new Blob([headers.join(',') + '\n' + rows.join('\n')], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'incidents.csv';
+  a.click();
+}
+
+// Init
+applyFilters();
+</script>
+</body>
+</html>
